@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Orchestration Exercise — Managing the Agent Workforce</title>
+<meta name="description" content="Separate your judgment from your labor. The single most important skill shift happening in our industry right now.">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #0a1628; color: #e2e8f0; min-height: 100vh; padding: 0; }
+.topnav { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid #1e3a5f; }
+.topnav-brand { font-size: 14px; font-weight: 600; color: #f1f5f9; }
+.topnav-links { display: flex; gap: 16px; }
+.topnav-links a { font-size: 13px; color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+.topnav-links a:hover { color: #4a9eff; }
+.page-layout { max-width: 1100px; margin: 0 auto; display: flex; gap: 32px; padding: 32px 24px 60px; align-items: flex-start; }
+.main { flex: 1; max-width: 620px; }
+.sidebar { width: 300px; position: sticky; top: 24px; flex-shrink: 0; }
+.header { text-align: center; margin-bottom: 32px; }
+.series-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #4a9eff; font-weight: 600; margin-bottom: 8px; }
+.title { font-size: 28px; font-weight: 700; color: #f1f5f9; line-height: 1.2; margin-bottom: 8px; }
+.subtitle { font-size: 15px; color: #94a3b8; line-height: 1.5; }
+.dots { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 24px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #1e3a5f; transition: all 0.3s; }
+.dot.current { background: #f1f5f9; transform: scale(1.2); }
+.dot.done { background: #14b8a6; }
+.step { display: none; background: #0f2035; border: 1px solid #1e3a5f; border-radius: 12px; padding: 24px; }
+.step.active { display: block; }
+.step-num { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+.step-q { font-size: 18px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+.step-hint { font-size: 14px; color: #94a3b8; line-height: 1.6; margin-bottom: 16px; }
+textarea { width: 100%; min-height: 100px; font-size: 15px; font-family: inherit; padding: 12px 14px; border-radius: 8px; border: 1px solid #1e3a5f; background: #162d4a; color: #f1f5f9; resize: vertical; line-height: 1.6; transition: border-color 0.2s; }
+textarea:focus { outline: none; border-color: #4a9eff; }
+textarea::placeholder { color: #475569; }
+.nav { display: flex; gap: 8px; margin-top: 16px; }
+.btn { padding: 10px 20px; border-radius: 8px; border: 1px solid #1e3a5f; background: transparent; color: #94a3b8; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn:hover { background: #162d4a; color: #f1f5f9; }
+.btn-primary { background: #4a9eff; border-color: #4a9eff; color: #0a1628; }
+.btn-primary:hover { background: #3b8de6; }
+.result { display: none; background: #0f2035; border: 1px solid #1e3a5f; border-radius: 12px; padding: 24px; }
+.result.active { display: block; }
+.result-title { font-size: 20px; font-weight: 600; color: #f1f5f9; margin-bottom: 20px; }
+.result-section { margin-bottom: 16px; }
+.result-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; margin-bottom: 4px; }
+.result-text { font-size: 15px; color: #e2e8f0; line-height: 1.6; white-space: pre-wrap; }
+.verdict { margin-top: 24px; padding: 20px; border-radius: 8px; background: #162d4a; border-left: 3px solid #14b8a6; }
+.verdict-title { font-size: 16px; font-weight: 600; color: #5eead4; margin-bottom: 6px; }
+.verdict-text { font-size: 14px; color: #94a3b8; line-height: 1.6; }
+.footer { font-size: 13px; color: #475569; margin-top: 40px; padding-top: 20px; border-top: 1px solid #1e3a5f; text-align: center; }
+.footer a { color: #4a9eff; text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+.sb-card { background: #0f2035; border: 1px solid #1e3a5f; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.sb-title { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: #4a9eff; font-weight: 600; margin-bottom: 16px; }
+.sb-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(30,58,95,0.4); }
+.sb-item:last-child { border-bottom: none; }
+.sb-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.sb-num.active { background: #4a9eff; color: #0a1628; }
+.sb-num.upcoming { background: #1e3a5f; color: #64748b; }
+.sb-info { flex: 1; }
+.sb-name { font-size: 13px; font-weight: 600; color: #f1f5f9; line-height: 1.3; }
+.sb-name.dim { color: #475569; }
+.sb-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+.sb-date { font-size: 11px; color: #64748b; flex-shrink: 0; padding-top: 2px; }
+.sb-badge { display: inline-block; font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 8px; margin-left: 6px; vertical-align: middle; }
+.sb-badge-new { background: rgba(74,158,255,0.2); color: #4a9eff; }
+.sb-link { display: inline-block; font-size: 11px; color: #4a9eff; text-decoration: none; margin-top: 3px; }
+.sb-link:hover { text-decoration: underline; }
+.sb-ref { padding-top: 12px; border-top: 1px solid rgba(30,58,95,0.4); margin-top: 4px; }
+.sb-ref-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #475569; margin-bottom: 6px; }
+.sb-ref a { font-size: 12px; color: #4a9eff; text-decoration: none; line-height: 1.4; display: block; }
+.sb-ref a:hover { text-decoration: underline; }
+.sb-ref-sub { font-size: 11px; color: #475569; margin-top: 2px; }
+.sb-footer { text-align: center; font-size: 11px; color: #334155; margin-top: 8px; }
+@media (max-width: 900px) {
+  .page-layout { flex-direction: column; padding: 24px 16px 40px; }
+  .main { max-width: 100%; }
+  .sidebar { width: 100%; position: static; order: -1; margin-bottom: 24px; }
+  .sb-card { display: flex; flex-wrap: wrap; gap: 4px; padding: 16px; }
+  .sb-title { width: 100%; margin-bottom: 8px; }
+  .sb-item { flex: 1 1 45%; min-width: 140px; border-bottom: none; padding: 6px 0; }
+  .sb-ref { flex-basis: 100%; }
+  .title { font-size: 22px; }
+  .step-q { font-size: 16px; }
+  .topnav { padding: 16px; }
+  .topnav-links { gap: 10px; }
+  .topnav-links a { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+<div class="topnav-brand">Managing the Agent Workforce</div>
+<div class="topnav-links">
+<a href="https://www.linkedin.com/pulse/from-pilots-scale-turning-ai-experiments-enterprise-impact-baran-b7fce/" target="_blank">Previous article</a>
+<a href="#" target="_blank">Week 1 article</a>
+</div>
+</div>
+
+<div class="page-layout">
+
+<div class="main">
+<div class="header">
+<div class="series-label">Managing the agent workforce — Week 1</div>
+<div class="title">The orchestration exercise</div>
+<div class="subtitle">Separate your judgment from your labor. Five questions that change how you think about every task you do.</div>
+</div>
+
+<div class="dots" id="dots">
+<div class="dot current" data-i="0"></div>
+<div class="dot" data-i="1"></div>
+<div class="dot" data-i="2"></div>
+<div class="dot" data-i="3"></div>
+<div class="dot" data-i="4"></div>
+</div>
+
+<div class="step active" data-step="0">
+<div class="step-num">Step 1 of 5</div>
+<div class="step-q">What's the task?</div>
+<div class="step-hint">Pick something you do regularly that requires your judgment — not just button-clicking, but real decision-making you've been doing on autopilot.</div>
+<textarea id="f0" placeholder="e.g. Reviewing pull requests for code quality and architecture alignment"></textarea>
+<div class="nav"><button class="btn btn-primary" onclick="go(1)">Next</button></div>
+</div>
+
+<div class="step" data-step="1">
+<div class="step-num">Step 2 of 5</div>
+<div class="step-q">What's the intent?</div>
+<div class="step-hint">What is this task actually trying to accomplish? Not the steps — the outcome. Why does this task exist?</div>
+<textarea id="f1" placeholder="e.g. Ensure every code change meets our architectural standards and doesn't introduce technical debt"></textarea>
+<div class="nav"><button class="btn" onclick="go(0)">Back</button><button class="btn btn-primary" onclick="go(2)">Next</button></div>
+</div>
+
+<div class="step" data-step="2">
+<div class="step-num">Step 3 of 5</div>
+<div class="step-q">What are the constraints?</div>
+<div class="step-hint">The rules, the edge cases, the things that would make the output wrong. What would you warn a new hire about on their first day doing this?</div>
+<textarea id="f2" placeholder="e.g. Never approve changes to auth without security review. Flag any new dependencies over 2MB. Reject anything without tests."></textarea>
+<div class="nav"><button class="btn" onclick="go(1)">Back</button><button class="btn btn-primary" onclick="go(3)">Next</button></div>
+</div>
+
+<div class="step" data-step="3">
+<div class="step-num">Step 4 of 5</div>
+<div class="step-q">What does "good" look like?</div>
+<div class="step-hint">How would you evaluate this if someone else — or something else — did it? What separates great from acceptable?</div>
+<textarea id="f3" placeholder="e.g. Good: catches naming violations and missing tests. Great: identifies patterns that suggest the wrong abstraction was chosen."></textarea>
+<div class="nav"><button class="btn" onclick="go(2)">Back</button><button class="btn btn-primary" onclick="go(4)">Next</button></div>
+</div>
+
+<div class="step" data-step="4">
+<div class="step-num">Step 5 of 5</div>
+<div class="step-q">What's the first handoff?</div>
+<div class="step-hint">What's the smallest version of this you could hand to an agent this week? Not the whole task — just the first piece.</div>
+<textarea id="f4" placeholder="e.g. Have an agent do a first-pass review flagging style violations and missing tests, then I review what it flags."></textarea>
+<div class="nav"><button class="btn" onclick="go(3)">Back</button><button class="btn btn-primary" onclick="showResult()">See my orchestration plan</button></div>
+</div>
+
+<div class="result" id="result">
+<div class="result-title">Your orchestration plan</div>
+
+<div class="result-section">
+<div class="result-label">Task</div>
+<div class="result-text" id="r0"></div>
+</div>
+<div class="result-section">
+<div class="result-label">Intent</div>
+<div class="result-text" id="r1"></div>
+</div>
+<div class="result-section">
+<div class="result-label">Constraints</div>
+<div class="result-text" id="r2"></div>
+</div>
+<div class="result-section">
+<div class="result-label">Quality bar</div>
+<div class="result-text" id="r3"></div>
+</div>
+<div class="result-section">
+<div class="result-label">First handoff</div>
+<div class="result-text" id="r4"></div>
+</div>
+
+<div class="verdict">
+<div class="verdict-title">You just separated your judgment from your labor.</div>
+<div class="verdict-text">That's the shift. The task stays. Your role in it transforms — from executor to orchestrator. This is how it starts.</div>
+</div>
+
+<div style="margin-top: 24px;">
+<div style="font-size: 18px; font-weight: 600; color: #f1f5f9; margin-bottom: 8px;">Your agent prompt</div>
+<div style="font-size: 14px; color: #94a3b8; margin-bottom: 16px;">Copy this and paste it into ChatGPT, Claude, or any AI tool. Your judgment is now encoded.</div>
+<pre id="prompt-output" style="font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; font-size: 13px; color: #e2e8f0; line-height: 1.7; white-space: pre-wrap; word-wrap: break-word; background: #162d4a; padding: 20px; border-radius: 10px; border: 1px solid #1e3a5f; max-height: 500px; overflow-y: auto;"></pre>
+<div class="nav" style="margin-top: 12px;">
+<button class="btn btn-primary" onclick="copyPrompt()">Copy prompt to clipboard</button>
+</div>
+</div>
+
+<div class="nav" style="margin-top:20px">
+<button class="btn" onclick="restart()">Start over</button>
+<button class="btn" onclick="copyPlan()">Copy plan to clipboard</button>
+</div>
+</div>
+
+<div class="footer">
+<div>Published every Tuesday on <a href="#" target="_blank">LinkedIn Newsletter</a> — Managing the Agent Workforce</div>
+<div style="font-size: 11px; color: #334155; margin-top: 6px;">Built with the same agents discussed in this series</div>
+</div>
+
+</div>
+
+<div class="sidebar">
+<div class="sb-card">
+<div class="sb-title">5-part executive series</div>
+
+<div class="sb-item">
+<div class="sb-num active">01</div>
+<div class="sb-info">
+<div class="sb-name">The Agent Workforce Is Here <span class="sb-badge sb-badge-new">New</span></div>
+<div class="sb-sub">From AI that assists to AI that executes</div>
+<a class="sb-link" href="#" target="_blank">Read article →</a>
+</div>
+<div class="sb-date">Mar 31</div>
+</div>
+
+<div class="sb-item">
+<div class="sb-num upcoming">02</div>
+<div class="sb-info">
+<div class="sb-name dim">Digital Labor Economics</div>
+<div class="sb-sub">The unit economics of AI execution</div>
+</div>
+<div class="sb-date">Apr 7</div>
+</div>
+
+<div class="sb-item">
+<div class="sb-num upcoming">03</div>
+<div class="sb-info">
+<div class="sb-name dim">Governance Determines Trust</div>
+<div class="sb-sub">Control what you deploy before you scale</div>
+</div>
+<div class="sb-date">Apr 14</div>
+</div>
+
+<div class="sb-item">
+<div class="sb-num upcoming">04</div>
+<div class="sb-info">
+<div class="sb-name dim">Decision Velocity</div>
+<div class="sb-sub">When decisions can't keep up with execution</div>
+</div>
+<div class="sb-date">Apr 21</div>
+</div>
+
+<div class="sb-item">
+<div class="sb-num upcoming">05</div>
+<div class="sb-info">
+<div class="sb-name dim">Leading a Hybrid Workforce</div>
+<div class="sb-sub">A new operating model for enterprise leaders</div>
+</div>
+<div class="sb-date">Apr 28</div>
+</div>
+
+<div class="sb-ref">
+<div class="sb-ref-label">Previously published</div>
+<a href="https://www.linkedin.com/pulse/from-pilots-scale-turning-ai-experiments-enterprise-impact-baran-b7fce/" target="_blank">From Pilots to Scale: Turning AI Experiments into Enterprise Impact</a>
+<div class="sb-ref-sub">The foundation for this series</div>
+</div>
+
+</div>
+<div class="sb-footer">Published every Tuesday on LinkedIn</div>
+</div>
+
+</div>
+
+<script>
+let cur = 0;
+const dots = document.querySelectorAll('.dot');
+const steps = document.querySelectorAll('.step');
+
+function go(n) {
+  steps[cur].classList.remove('active');
+  dots[cur].classList.remove('current');
+  if (document.getElementById('f'+cur).value.trim()) dots[cur].classList.add('done');
+  cur = n;
+  steps[cur].classList.add('active');
+  dots[cur].classList.add('current');
+  dots[cur].classList.remove('done');
+}
+
+function showResult() {
+  steps[cur].classList.remove('active');
+  dots[cur].classList.remove('current');
+  if (document.getElementById('f'+cur).value.trim()) dots[cur].classList.add('done');
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('r'+i).textContent = document.getElementById('f'+i).value || '(not filled in)';
+  }
+  const task = document.getElementById('f0').value || '(not specified)';
+  const intent = document.getElementById('f1').value || '(not specified)';
+  const constraints = document.getElementById('f2').value || '(not specified)';
+  const quality = document.getElementById('f3').value || '(not specified)';
+  const handoff = document.getElementById('f4').value || '(not specified)';
+  const prompt = `You are an agent responsible for the following task.
+
+TASK: ${task}
+
+YOUR ROLE: ${intent}
+
+HARD CONSTRAINTS (never violate these):
+${constraints}
+- If you are unsure whether an action violates a constraint, do not proceed — flag it for review.
+
+QUALITY BAR:
+${quality}
+- Before presenting any output, internally verify it passes every constraint above.
+- If any output violates a constraint, discard it and generate a replacement.
+
+SCOPE OF FIRST HANDOFF:
+${handoff}
+
+OUTPUT FORMAT:
+- Present your work clearly and concisely
+- Flag any areas of uncertainty or edge cases you encountered
+- Note any constraints you almost violated and how you corrected course
+
+SELF-CHECK BEFORE RESPONDING:
+Review your entire output against each hard constraint listed above. If any violation exists, fix it before presenting. Quality matters more than speed.`;
+
+  document.getElementById('prompt-output').textContent = prompt;
+  document.getElementById('result').classList.add('active');
+}
+
+function copyPrompt() {
+  const text = document.getElementById('prompt-output').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy prompt to clipboard', 2000);
+  });
+}
+
+function restart() {
+  document.getElementById('result').classList.remove('active');
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('f'+i).value = '';
+    dots[i].classList.remove('done', 'current');
+  }
+  cur = 0;
+  steps[0].classList.add('active');
+  dots[0].classList.add('current');
+}
+
+function copyPlan() {
+  const labels = ['Task', 'Intent', 'Constraints', 'Quality bar', 'First handoff'];
+  let text = "MY ORCHESTRATION PLAN\n\n";
+  for (let i = 0; i < 5; i++) {
+    text += labels[i] + ": " + (document.getElementById('f'+i).value || '(not filled in)') + "\n\n";
+  }
+  text += "---\nFrom: The Orchestration Exercise — Managing the Agent Workforce, Week 1";
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy plan to clipboard', 2000);
+  });
+}
+</script>
+</body>
+</html>
